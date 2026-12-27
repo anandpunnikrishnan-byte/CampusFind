@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My posts · CampusFind{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My posts</h1>
+  <a class="btn" href="{{ url_for('post_item') }}">New post</a>
+</div>
+{% if items %}
+  <ul class="mine">
+    {% for item in items %}
+    <li class="mine-row">
+      <div class="mine-thumb">
+        {% if item.image %}<img src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt="">{% else %}<span class="no-photo">No photo</span>{% endif %}
+      </div>
+      <div class="mine-info">
+        <h3><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a></h3>
+        <p class="meta">
+          <span class="tag tag-{{ item.type }} static">{{ 'Lost' if item.type == 'lost' else 'Found' }}</span>
+          {% if item.status == 'recovered' %}<span class="tag tag-done static">Recovered</span>{% endif %}
+          {{ item.location }} · {{ item.item_date }}
+        </p>
+      </div>
+      <div class="mine-actions">
+        <form method="post" action="{{ url_for('mark_recovered', item_id=item.id) }}" class="inline">
+          <button class="btn btn-small btn-ghost" type="submit">{{ 'Reopen' if item.status == 'recovered' else 'Mark recovered' }}</button>
+        </form>
+        <a class="btn btn-small btn-ghost" href="{{ url_for('edit_item', item_id=item.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}" class="inline"
+              onsubmit="return confirm('Delete this post? This can’t be undone.');">
+          <button class="btn btn-small btn-danger" type="submit">Delete</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty">
+    <h2>You haven't posted anything yet</h2>
+    <p>Lost or found something? Post it so the right person can see it.</p>
+    <a class="btn" href="{{ url_for('post_item') }}">Post an item</a>
+  </div>
+{% endif %}
+{% endblock %}

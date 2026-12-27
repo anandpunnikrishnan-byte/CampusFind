@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · CampusFind{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">Back to all items</a>
+<article class="detail">
+  <div class="detail-photo">
+    {% if item.image %}
+      <img src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt="Photo of {{ item.title }}">
+    {% else %}
+      <span class="no-photo">No photo provided</span>
+    {% endif %}
+  </div>
+  <div class="detail-info">
+    <p>
+      <span class="tag tag-{{ item.type }} static">{{ 'Lost' if item.type == 'lost' else 'Found' }}</span>
+      {% if item.status == 'recovered' %}<span class="tag tag-done static">Recovered</span>{% endif %}
+    </p>
+    <h1>{{ item.title }}</h1>
+    <dl class="facts">
+      <dt>Category</dt><dd>{{ item.category }}</dd>
+      <dt>Where</dt><dd>{{ item.location }}</dd>
+      <dt>When</dt><dd>{{ item.item_date }}</dd>
+      <dt>Posted by</dt><dd>{{ item.poster }}</dd>
+    </dl>
+    <p class="desc">{{ item.description }}</p>
+
+    {% if item.status == 'recovered' %}
+      <p class="notice">This item has been recovered.</p>
+    {% elif g.user and g.user.id == item.user_id %}
+      <p class="notice">This is your post. <a href="{{ url_for('my_posts') }}">Manage it</a></p>
+    {% elif g.user %}
+      <div class="contact">
+        <h2>{{ 'Did you find this?' if item.type == 'lost' else 'Is this yours?' }}</h2>
+        <p>Email {{ item.poster }} and describe something only the real owner would know.</p>
+        <a class="btn" href="mailto:{{ item.poster_email }}?subject={{ ('CampusFind: ' ~ item.title)|urlencode }}">Email {{ item.poster }}</a>
+      </div>
+    {% else %}
+      <div class="contact">
+        <h2>{{ 'Did you find this?' if item.type == 'lost' else 'Is this yours?' }}</h2>
+        <p>Log in to see how to contact {{ item.poster }}.</p>
+        <a class="btn" href="{{ url_for('login', next=request.path) }}">Log in to contact</a>
+      </div>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

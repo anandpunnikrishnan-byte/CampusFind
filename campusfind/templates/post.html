@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit post' if editing else 'New post' }} · CampusFind{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>{{ 'Edit your post' if editing else 'Post an item' }}</h1>
+  <form method="post" enctype="multipart/form-data" class="form">
+    <fieldset class="choice">
+      <legend>What happened?</legend>
+      <label class="radio"><input type="radio" name="type" value="lost" {{ 'checked' if form.type == 'lost' }} required> I lost it</label>
+      <label class="radio"><input type="radio" name="type" value="found" {{ 'checked' if form.type == 'found' }}> I found it</label>
+    </fieldset>
+
+    <label>Item name
+      <input name="title" required minlength="3" maxlength="80" placeholder="Black Fastrack wallet" value="{{ form.title or '' }}">
+    </label>
+    <label>Description
+      <textarea name="description" required minlength="10" maxlength="1000" rows="5"
+        placeholder="Colour, brand, marks, what was inside. Keep one detail back so you can verify the real owner.">{{ form.description or '' }}</textarea>
+    </label>
+    <div class="row">
+      <label>Category
+        <select name="category" required>
+          <option value="" disabled {{ 'selected' if not form.category }}>Choose one</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {{ 'selected' if form.category == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Date
+        <input type="date" name="item_date" max="{{ today }}" required value="{{ form.item_date or today }}">
+      </label>
+    </div>
+    <label>Where
+      <input name="location" required maxlength="100" placeholder="Library, second floor" value="{{ form.location or '' }}">
+    </label>
+    <label>Photo <span class="soft">(optional, PNG/JPG/WEBP/GIF, up to 5 MB)</span>
+      <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp">
+    </label>
+    {% if editing and item.image %}
+      <p class="soft">Current photo (upload a new one to replace it):</p>
+      <img class="thumb" src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt="Current photo">
+    {% endif %}
+    <div class="row-actions">
+      <button class="btn" type="submit">{{ 'Save changes' if editing else 'Publish post' }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('my_posts' if editing else 'index') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
