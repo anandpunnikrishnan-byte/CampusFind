@@ -15,8 +15,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 # ---------------------------------------------------------------- settings
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-DATABASE = os.path.join(BASE_DIR, "campusfind.db")
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+
+DATABASE = "/tmp/campusfind.db"
+UPLOAD_FOLDER = "/tmp/uploads"
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 
 CATEGORIES = ["Phone & electronics", "Wallet & cards", "ID card", "Keys",
